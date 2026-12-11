@@ -3,6 +3,8 @@
 A movie and TV discovery app powered by TMDb, with personal watchlists,
 favorites, recommendations, and community reviews.
 
+**Live demo:** [cinenova-beta.vercel.app](https://cinenova-beta.vercel.app)
+
 ## Features
 
 - Search movies, TV shows, and people by title, name, or keyword.
