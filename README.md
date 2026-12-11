@@ -83,6 +83,86 @@ Open **[http://localhost:5001/app/](http://localhost:5001/app/)**.
 The root URL (`/`) shows the API status. No separate frontend build is needed.
 Stop the server with **Ctrl+C**.
 
+## API quick reference
+
+The web app is a client of this JSON API, which you can also call directly. Full
+parameter lists are in the [documentation](#documentation).
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /` | API status and a list of endpoints |
+| `GET /api/health` | Firestore connectivity check (`503` when Firebase is not configured) |
+| `GET /api/search?query=avatar&page=1&year=2009` | Search movies by title |
+| `GET /api/discover?genre=28\|12&year=2023&min_rating=7&sort=popularity` | Filter movies by genre, year and rating |
+| `GET /api/genres` | Genre IDs and names for the filters |
+| `GET /api/movies/trending?time_window=week` | Trending movies (`day` or `week`) |
+| `GET /api/movies/popular?region=KR` | Popular movies in a region |
+| `GET /api/tv/search?query=Dark` | Search TV shows |
+| `GET /api/people/search?query=Tom%20Hanks` | Search people |
+| `GET /api/reviews/movie/550` | Reviews for a title |
+| `/api/auth`, `/api/account`, `/api/favorites` | Sign-in, library and favorites (Firebase ID token required) |
+
+Example:
+
+```sh
+curl "http://localhost:5001/api/search?query=avatar&page=1"
+```
+
+```json
+{
+  "success": true,
+  "page": 1,
+  "total_pages": 5,
+  "total_results": 90,
+  "results": [
+    {
+      "id": 19995,
+      "title": "Avatar",
+      "overview": "In the 22nd century, a paraplegic Marine is dispatched to the moon Pandora...",
+      "poster_path": "/gKY6q7SjCkAU6FqvqWybDYgUKIF.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gKY6q7SjCkAU6FqvqWybDYgUKIF.jpg",
+      "release_date": "2009-12-16",
+      "vote_average": 7.613,
+      "vote_count": 35186,
+      "popularity": 32.1349,
+      "genre_ids": [878, 28, 12]
+    }
+  ]
+}
+```
+
+Invalid input returns `400` with an error message, for example
+`GET /api/search` without `query`. Missing TMDb credentials make `/api/search`
+return clearly labeled demo data (`"demo_mode": true`) so the app still runs locally.
+
+## Environment variables
+
+Set these in `backend/.env` locally, or in your host's dashboard. See
+[backend/.env.example](backend/.env.example).
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `TMDB_READ_ACCESS_TOKEN` or `TMDB_API_KEY` | Yes | TMDb credential (the read access token takes precedence) |
+| `PORT` | No | Server port, default `5001` (hosts like Render set it automatically) |
+| `FIREBASE_PROJECT_ID` | For member features | Firebase project used by the Admin SDK and the web app |
+| `FIREBASE_WEB_API_KEY`, `FIREBASE_APP_ID` | For sign-in | Public Firebase web app settings |
+| `FIREBASE_AUTH_DOMAIN` | No | Defaults to `<project-id>.firebaseapp.com` |
+| `GOOGLE_APPLICATION_CREDENTIALS` | For member features | Path to the service-account JSON (or use `backend/serviceAccountKey.json`) |
+
+## Deploying to Render
+
+The repository includes a [render.yaml](render.yaml) Blueprint that runs the API and
+the web app as one free Render web service (Node.js 22+).
+
+1. In Render, choose **New > Blueprint** and select this repository.
+2. Enter your TMDb credential and Firebase web settings when prompted.
+3. Under the service's **Environment > Secret Files**, add `serviceAccountKey.json`
+   with the Firebase service-account JSON.
+4. In Firebase Authentication, add the `onrender.com` hostname to **Authorized domains**.
+
+The web app is then at `https://<your-service>.onrender.com/app/`. Free services
+sleep when idle, so the first request after a while can take about a minute.
+
 ## Development
 
 Run these commands from `backend`:
@@ -101,6 +181,16 @@ For the optional Vite workflow, React demo, build commands, or Docker setup, see
 - [Catalog, search, and recommendations](backend/docs/catalog.md)
 - [Reviews and ratings](backend/docs/reviews.md)
 - [Firestore data model](backend/docs/schema.md)
+
+## Team
+
+Cine-Nova was built as a group project by
+[@Ahanashaikh99](https://github.com/Ahanashaikh99) (original repository:
+[Ahanashaikh99/Cine-Nova](https://github.com/Ahanashaikh99/Cine-Nova)),
+[@Vritika0703](https://github.com/Vritika0703),
+[@simran1362](https://github.com/simran1362),
+[@ka-suzuki-25](https://github.com/ka-suzuki-25), and
+[@yeo-ba](https://github.com/yeo-ba).
 
 Movie and TV data is provided by TMDb. This product uses the TMDB API but is not
 endorsed or certified by TMDB.

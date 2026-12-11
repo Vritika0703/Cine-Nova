@@ -1,0 +1,30 @@
+# Render Blueprint: one free web service that serves both the API and the web app (/app/).
+# In Render: New > Blueprint > pick this repo. Values marked `sync: false` are asked for
+# in the dashboard and are never stored in Git.
+services:
+  - type: web
+    name: cine-nova
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # TMDb: set one of these two (the read access token is preferred).
+      - key: TMDB_READ_ACCESS_TOKEN
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false
+      # Firebase web app settings (Project settings > Your apps). Needed for sign-in.
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      # Firebase Admin credential: upload the service-account JSON as a Render
+      # Secret File named serviceAccountKey.json; Render mounts it at this path.
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/serviceAccountKey.json
